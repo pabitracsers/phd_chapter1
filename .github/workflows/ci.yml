@@ -1,0 +1,16 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  syntax-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Compile all Python files
+        run: python -m compileall -q .
+      - name: Scoring demo on synthetic data
+        run: python 03_psychological_scoring/scoring.py

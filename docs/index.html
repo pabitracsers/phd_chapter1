@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Handwriting Personality Research Study</title>
+<style>
+/* ── Reset & Base ───────────────────────────────────────── */
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#f0f3f7;
+     color:#2c3e50;min-height:100vh;font-size:15px}
+
+/* ── Header ─────────────────────────────────────────────── */
+header{background:#1a3a5c;color:#fff;padding:1rem 1.5rem;
+       position:sticky;top:0;z-index:100;
+       box-shadow:0 2px 8px rgba(0,0,0,.25)}
+header h1{font-size:1.1rem;font-weight:700;letter-spacing:.3px}
+header p{font-size:.8rem;color:#aacce8;margin-top:2px}
+
+/* ── Progress bar ───────────────────────────────────────── */
+#progress-wrap{background:#0d2338;padding:6px 1.5rem}
+#progress-bar{height:6px;background:#2980b9;border-radius:3px;
+              width:0%;transition:width .4s ease}
+#progress-label{color:#aacce8;font-size:.75rem;margin-top:3px}
+
+/* ── Layout ─────────────────────────────────────────────── */
+.page{display:none;max-width:780px;margin:1.5rem auto;
+      background:#fff;border-radius:12px;padding:2rem 2.5rem;
+      box-shadow:0 4px 20px rgba(0,0,0,.08)}
+.page.active{display:block}
+
+/* ── Headings ───────────────────────────────────────────── */
+.page-title{color:#1a3a5c;font-size:1.3rem;font-weight:700;
+            margin-bottom:.4rem}
+.page-desc{color:#666;line-height:1.65;margin-bottom:1.8rem;
+           font-size:.93rem}
+
+/* ── Form elements ──────────────────────────────────────── */
+.field{margin-bottom:1.3rem}
+.field label{display:block;font-weight:600;margin-bottom:.35rem;
+             font-size:.92rem;color:#34495e}
+.field input[type=text],
+.field input[type=number],
+.field select,
+.field textarea{width:100%;padding:.6rem .85rem;
+  border:1.5px solid #d0d8e4;border-radius:7px;
+  font-size:.93rem;font-family:inherit;
+  transition:border-color .2s,box-shadow .2s}
+.field input:focus,.field select:focus,.field textarea:focus{
+  border-color:#1a3a5c;outline:none;
+  box-shadow:0 0 0 3px rgba(26,58,92,.12)}
+
+/* ── BFI items ──────────────────────────────────────────── */
+.bfi-item{border:1px solid #e8ecf1;border-radius:9px;
+          padding:.9rem 1.1rem;margin-bottom:.9rem;
+          background:#fafbfc;transition:background .15s}
+.bfi-item:hover{background:#f0f5fb}
+.bfi-item .item-meta{font-size:.75rem;color:#999;margin-bottom:.3rem;
+                      font-weight:600;letter-spacing:.3px}
+.bfi-item .item-text{font-size:.93rem;margin-bottom:.75rem;
+                      color:#2c3e50;line-height:1.4}
+.bfi-item .item-text strong{color:#1a3a5c}
+.scale-row{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center}
+.scale-row input[type=radio]{display:none}
+.scale-row label{cursor:pointer;padding:.35rem .7rem;
+  border:1.5px solid #d0d8e4;border-radius:20px;
+  font-size:.82rem;color:#555;transition:all .15s;
+  user-select:none;white-space:nowrap}
+.scale-row label:hover{border-color:#2980b9;color:#1a3a5c;
+                        background:#eaf2fb}
+.scale-row input[type=radio]:checked+label{
+  background:#1a3a5c;color:#fff;border-color:#1a3a5c;
+  font-weight:600}
+.scale-hint{display:flex;justify-content:space-between;
+            font-size:.75rem;color:#aaa;margin-bottom:.4rem}
+
+/* ── MBTI items ─────────────────────────────────────────── */
+.mbti-item{border:1px solid #e8ecf1;border-radius:9px;
+           padding:.85rem 1.1rem;margin-bottom:.8rem;
+           background:#fafbfc}
+.mbti-item .item-meta{font-size:.75rem;color:#999;
+                       font-weight:600;letter-spacing:.3px;
+                       margin-bottom:.3rem}
+.mbti-item p{font-size:.93rem;margin-bottom:.7rem;color:#2c3e50}
+.mbti-btns{display:flex;gap:.6rem}
+.mbti-btns input[type=radio]{display:none}
+.mbti-btns label{flex:1;text-align:center;padding:.5rem;
+  border:1.5px solid #d0d8e4;border-radius:8px;cursor:pointer;
+  font-size:.88rem;font-weight:600;transition:all .15s;color:#555}
+.mbti-btns label:hover{border-color:#2980b9;color:#1a3a5c;
+                         background:#eaf2fb}
+.mbti-btns input[type=radio]:checked+label{
+  background:#1a3a5c;color:#fff;border-color:#1a3a5c}
+
+/* ── Section divider ────────────────────────────────────── */
+.divider{border:none;border-top:2px solid #edf0f4;margin:1.5rem 0}
+.section-badge{display:inline-block;background:#eaf2fb;
+  color:#1a3a5c;padding:.25rem .8rem;border-radius:20px;
+  font-size:.78rem;font-weight:700;margin-bottom:.6rem;
+  letter-spacing:.3px}
+
+/* ── Navigation buttons ─────────────────────────────────── */
+.nav-row{display:flex;justify-content:space-between;
+         align-items:center;margin-top:2rem;gap:1rem}
+.btn{padding:.7rem 1.8rem;border:none;border-radius:8px;
+     font-size:.95rem;font-weight:700;cursor:pointer;
+     font-family:inherit;transition:all .2s;letter-spacing:.2px}
+.btn-primary{background:#1a3a5c;color:#fff}
+.btn-primary:hover{background:#0f2640;transform:translateY(-1px)}
+.btn-secondary{background:#e8ecf1;color:#34495e}
+.btn-secondary:hover{background:#d8dde6}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none!important}
+
+/* ── Consent box ────────────────────────────────────────── */
+.consent-box{background:#f8fafc;border:1px solid #d0d8e4;
+             border-radius:8px;padding:1.2rem 1.5rem;
+             font-size:.88rem;line-height:1.7;color:#444;
+             max-height:200px;overflow-y:auto;margin-bottom:1rem}
+.consent-check{display:flex;align-items:center;gap:.6rem;
+               margin-top:.8rem;font-weight:600;cursor:pointer}
+.consent-check input{width:18px;height:18px;cursor:pointer}
+
+/* ── Handwriting prompt ─────────────────────────────────── */
+.hw-prompt{background:#fff8e8;border:2px dashed #f0b429;
+           border-radius:10px;padding:1.2rem 1.5rem;
+           font-size:.95rem;line-height:1.8;
+           font-style:italic;color:#5a4a1a;margin:1rem 0}
+.hw-steps{counter-reset:step}
+.hw-steps li{counter-increment:step;list-style:none;
+             padding:.4rem 0 .4rem 2.2rem;position:relative;
+             font-size:.91rem;color:#2c3e50}
+.hw-steps li::before{content:counter(step);position:absolute;left:0;
+  top:.4rem;background:#1a3a5c;color:#fff;border-radius:50%;
+  width:1.4rem;height:1.4rem;display:flex;align-items:center;
+  justify-content:center;font-size:.75rem;font-weight:700}
+
+/* ── Thank you / result page ────────────────────────────── */
+.result-card{text-align:center;padding:1rem 0}
+.result-icon{font-size:3.5rem;margin-bottom:.8rem}
+.pid-box{background:#1a3a5c;color:#fff;border-radius:10px;
+         padding:1rem 2rem;margin:1.2rem auto;max-width:320px;
+         font-size:1.8rem;font-weight:700;letter-spacing:4px}
+.trait-grid{display:grid;grid-template-columns:repeat(5,1fr);
+            gap:.6rem;margin:1.5rem 0}
+.trait-card{background:#f4f8ff;border:1px solid #d0e0f4;
+            border-radius:10px;padding:.8rem .5rem;text-align:center}
+.trait-card .t-name{font-size:.75rem;font-weight:700;
+                     color:#1a3a5c;margin-bottom:.4rem}
+.trait-card .t-score{font-size:1.4rem;font-weight:700;color:#2980b9}
+.trait-card .t-label{font-size:.72rem;color:#888;margin-top:.2rem}
+.mbti-badge{background:#1a3a5c;color:#fff;display:inline-block;
+            padding:.6rem 2rem;border-radius:30px;font-size:1.5rem;
+            font-weight:700;letter-spacing:3px;margin:.8rem 0}
+
+/* ── Admin section ──────────────────────────────────────── */
+#admin-link{text-align:center;margin:1.5rem 0 0;
+            font-size:.8rem;color:#aaa}
+#admin-link a{color:#2980b9;text-decoration:none}
+.admin-table{width:100%;border-collapse:collapse;font-size:.82rem;
+             margin-top:1rem}
+.admin-table th{background:#1a3a5c;color:#fff;padding:.5rem .7rem;
+                text-align:left}
+.admin-table td{padding:.45rem .7rem;border-bottom:1px solid #eee}
+.admin-table tr:nth-child(even) td{background:#f8fafc}
+
+/* ── Error / loading ────────────────────────────────────── */
+.spinner{border:3px solid #e8ecf1;border-top-color:#1a3a5c;
+         border-radius:50%;width:28px;height:28px;
+         animation:spin .7s linear infinite;margin:0 auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+.error-msg{background:#fdf0f0;border:1px solid #f5c0c0;
+           color:#c0392b;border-radius:7px;padding:.8rem 1rem;
+           font-size:.88rem;margin-top:.8rem}
+
+/* ── Responsive ─────────────────────────────────────────── */
+@media(max-width:600px){
+  .page{padding:1.3rem 1rem;margin:.8rem}
+  .trait-grid{grid-template-columns:repeat(3,1fr)}
+  .scale-row label{padding:.28rem .5rem;font-size:.78rem}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>✍ Handwriting &amp; Personality Research Study</h1>
+  <p>PhD Research · All data is anonymised and used for academic purposes only</p>
+</header>
+<div id="progress-wrap">
+  <div id="progress-bar"></div>
+  <div id="progress-label">Step 1 of 5</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     PAGE 1 — CONSENT
+═══════════════════════════════════════════════════════════ -->
+<div class="page active" id="page-consent">
+  <div class="page-title">Welcome &amp; Informed Consent</div>
+  <p class="page-desc">
+    This study examines the relationship between handwriting characteristics
+    and personality traits as part of a PhD research project.
+    Please read the information below carefully before proceeding.
+  </p>
+  <div class="consent-box">
+    <strong>Purpose:</strong> To investigate whether personality traits (Big Five, MBTI)
+    can be predicted from handwritten samples using deep learning.<br><br>
+    <strong>What you will do:</strong> Complete a short demographic form, two validated
+    personality questionnaires (BFI-44 &amp; MBTI), and write a short passage
+    by hand (photograph instructions provided).<br><br>
+    <strong>Time required:</strong> Approximately 15–20 minutes.<br><br>
+    <strong>Confidentiality:</strong> Your responses are stored anonymously using a
+    randomly assigned Participant ID. No personally identifiable information
+    is linked to your handwriting sample.<br><br>
+    <strong>Voluntary participation:</strong> You may withdraw at any time before
+    submitting the final form without any consequences.<br><br>
+    <strong>Data use:</strong> Collected data will be used solely for academic research
+    and may be published in aggregated, anonymised form.<br><br>
+    <strong>Contact:</strong> For any questions, contact the principal researcher.
+  </div>
+  <label class="consent-check">
+    <input type="checkbox" id="consent-check">
+    I have read and understood the above information and I voluntarily agree to participate.
+  </label>
+  <div id="consent-error" class="error-msg" style="display:none">
+    Please confirm your consent to continue.
+  </div>
+  <div class="nav-row">
+    <span></span>
+    <button class="btn btn-primary" onclick="consentNext()">Next →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     PAGE 2 — DEMOGRAPHICS
+═══════════════════════════════════════════════════════════ -->
+<div class="page" id="page-demo">
+  <div class="page-title">Step 1 of 4 — About You</div>
+  <p class="page-desc">This information helps us understand the diversity of our sample.</p>
+
+  <div class="field">
+    <label>Age *</label>
+    <input type="number" id="d-age" min="16" max="80" placeholder="e.g. 24" required>
+  </div>
+  <div class="field">
+    <label>Gender *</label>
+    <select id="d-gender" required>
+      <option value="">Select…</option>
+      <option>Male</option><option>Female</option>
+      <option>Non-binary</option><option>Prefer not to say</option>
+    </select>
+  </div>
+  <div class="field">
+    <label>Education Level *</label>
+    <select id="d-education" required>
+      <option value="">Select…</option>
+      <option>Secondary / High School</option>
+      <option>Undergraduate (pursuing)</option>
+      <option>Undergraduate (completed)</option>
+      <option>Postgraduate (pursuing)</option>
+      <option>Postgraduate (completed)</option>
+      <option>Doctorate</option>
+    </select>
+  </div>
+  <div class="field">
+    <label>Mother Tongue / First Language *</label>
+    <input type="text" id="d-tongue" placeholder="e.g. Hindi" required>
+  </div>
+  <div class="field">
+    <label>Dominant Writing Hand *</label>
+    <select id="d-hand" required>
+      <option value="">Select…</option>
+      <option>Right</option><option>Left</option><option>Ambidextrous</option>
+    </select>
+  </div>
+  <div class="field">
+    <label>Total Years of Formal Education *</label>
+    <input type="number" id="d-yedu" min="0" max="30" placeholder="e.g. 16" required>
+  </div>
+  <div id="demo-error" class="error-msg" style="display:none">Please fill in all required fields.</div>
+  <div class="nav-row">
+    <button class="btn btn-secondary" onclick="goTo('page-consent',1)">← Back</button>
+    <button class="btn btn-primary" onclick="demoNext()">Next: Big Five Inventory →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     PAGE 3 — BFI-44
+═══════════════════════════════════════════════════════════ -->
+<div class="page" id="page-bfi">
+  <div class="page-title">Step 2 of 4 — Big Five Inventory (BFI-44)</div>
+  <p class="page-desc">
+    Rate how much each statement describes you on a scale from
+    <strong>1 (Disagree strongly)</strong> to <strong>5 (Agree strongly)</strong>.
+    I see myself as someone who…
+  </p>
+  <div class="scale-hint">
+    <span>1 — Disagree strongly</span>
+    <span>3 — Neutral</span>
+    <span>5 — Agree strongly</span>
+  </div>
+  <div id="bfi-container"></div>
+  <div id="bfi-error" class="error-msg" style="display:none">Please answer all 44 items before continuing.</div>
+  <div class="nav-row">
+    <button class="btn btn-secondary" onclick="goTo('page-demo',2)">← Back</button>
+    <button class="btn btn-primary" onclick="bfiNext()">Next: MBTI Assessment →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     PAGE 4 — MBTI
+═══════════════════════════════════════════════════════════ -->
+<div class="page" id="page-mbti">
+  <div class="page-title">Step 3 of 4 — Personality Dichotomies (MBTI)</div>
+  <p class="page-desc">
+    For each statement, choose <strong>Agree</strong> or <strong>Disagree</strong>
+    based on what feels most natural to you. There are no right or wrong answers.
+  </p>
+  <div id="mbti-container"></div>
+  <div id="mbti-error" class="error-msg" style="display:none">Please answer all 16 questions before continuing.</div>
+  <div class="nav-row">
+    <button class="btn btn-secondary" onclick="goTo('page-bfi',3)">← Back</button>
+    <button class="btn btn-primary" onclick="mbtiNext()">Next: Handwriting Sample →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     PAGE 5 — HANDWRITING INSTRUCTIONS
+═══════════════════════════════════════════════════════════ -->
+<div class="page" id="page-hw">
+  <div class="page-title">Step 4 of 4 — Handwriting Sample</div>
+  <p class="page-desc">
+    Please handwrite the passage below on a plain sheet of A4/letter paper.
+    Then photograph or scan it and send it to the researcher using the
+    contact details provided.
+  </p>
+
+  <div class="section-badge">PASSAGE TO COPY</div>
+  <div class="hw-prompt">
+    "The quick brown fox jumps over the lazy dog. Pack my box with five dozen
+    liquor jugs. How vexingly quick daft zebras jump! The five boxing wizards
+    jump quickly. Sphinx of black quartz, judge my vow. We promptly judged
+    antique ivory buckles for the next prize."
+  </div>
+
+  <div class="section-badge">INSTRUCTIONS</div>
+  <ol class="hw-steps">
+    <li>Use a <strong>blue or black ballpoint pen</strong> on plain white A4 paper.</li>
+    <li>Write in your <strong>normal, natural handwriting</strong> — do not try to alter your style.</li>
+    <li>Write all lines of the passage (do not skip any).</li>
+    <li>Do not use lined paper or trace guidelines.</li>
+    <li><strong>Photograph</strong> the page with good, even lighting (no shadows across the text).</li>
+    <li>Make sure the image is in focus and the full page is visible.</li>
+    <li>Save the photo as: <code style="background:#f0f0f0;padding:1px 5px;border-radius:4px">YOUR_PARTICIPANT_ID.jpg</code></li>
+    <li>Email the image to the researcher with your Participant ID in the subject line.<br>
+        (Your Participant ID will be shown on the final screen.)</li>
+  </ol>
+
+  <hr class="divider">
+
+  <div class="field">
+    <label>Any notes about your handwriting session (optional)</label>
+    <textarea id="hw-notes" rows="3"
+      placeholder="e.g. I was feeling tired, wrote in a hurry, was using an unfamiliar pen…"></textarea>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn btn-secondary" onclick="goTo('page-mbti',4)">← Back</button>
+    <button class="btn btn-primary" id="submit-btn" onclick="submitSurvey()">
+      Submit &amp; Get My Participant ID ✓
+    </button>
+  </div>
+  <div id="submit-loading" style="display:none;text-align:center;margin-top:1rem">
+    <div class="spinner"></div>
+    <p style="color:#888;font-size:.85rem;margin-top:.6rem">Saving your responses…</p>
+  </div>
+  <div id="submit-error" class="error-msg" style="display:none"></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     PAGE 6 — THANK YOU + RESULTS
+═══════════════════════════════════════════════════════════ -->
+<div class="page" id="page-done">
+  <div class="result-card">
+    <div class="result-icon">🎉</div>
+    <div class="page-title">Thank You for Participating!</div>
+    <p class="page-desc" style="margin-bottom:.5rem">
+      Your responses have been saved. Your unique <strong>Participant ID</strong> is:
+    </p>
+    <div class="pid-box" id="result-pid">———</div>
+    <p style="color:#888;font-size:.85rem;margin-bottom:1.5rem">
+      Please use this ID as the filename for your handwriting photo and in the email subject line.
+    </p>
+
+    <hr class="divider">
+    <p style="font-weight:700;color:#1a3a5c;margin-bottom:.8rem">
+      Your Personality Profile (for your reference)
+    </p>
+
+    <div class="section-badge">BIG FIVE INVENTORY</div>
+    <div class="trait-grid" id="result-traits"></div>
+
+    <div class="section-badge" style="margin-top:.8rem">MBTI TYPE</div>
+    <div class="mbti-badge" id="result-mbti">—</div>
+    <p style="color:#888;font-size:.82rem;margin-top:.4rem">
+      Note: These scores are based on a short assessment and are for
+      reference only. Full psychological evaluation requires a certified tool.
+    </p>
+
+    <hr class="divider">
+    <p style="color:#555;font-size:.88rem">
+      Don't forget to send your handwriting photo to the researcher with
+      your Participant ID. Thank you for contributing to this research!
+    </p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     ADMIN PAGE (hidden, accessed via URL hash)
+═══════════════════════════════════════════════════════════ -->
+<div class="page" id="page-admin">
+  <div class="page-title">🔒 Admin Dashboard</div>
+  <div class="field">
+    <label>Admin Password</label>
+    <input type="password" id="admin-pw" placeholder="Enter password">
+  </div>
+  <button class="btn btn-primary" onclick="loadAdmin()">View Data</button>
+  <div id="admin-content" style="margin-top:1.5rem"></div>
+</div>
+
+<div id="admin-link">
+  Researcher? <a href="#admin" onclick="showAdmin()">Admin view</a>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════════════════════════════ -->
+<script>
+
+// ═══════════════════════════════════════════════════════════
+//  ▶▶ CONFIGURATION — paste your Apps Script Web App URL here
+//     (ends with /exec). See gas_survey/GAS_DEPLOY_GUIDE.md
+// ═══════════════════════════════════════════════════════════
+const API_URL = "PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE";
+
+// text/plain keeps this a "simple" request (no CORS preflight), which
+// Apps Script web apps require when called from another website.
+async function callApi(body) {
+  if (!API_URL || API_URL.startsWith("PASTE_")) {
+    throw new Error("API_URL is not configured in index.html");
+  }
+  const res = await fetch(API_URL, {
+    method: "POST",
+    headers: {"Content-Type": "text/plain;charset=utf-8"},
+    body: JSON.stringify(body),
+    redirect: "follow"
+  });
+  return await res.json();
+}
+
+function makePID() {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const buf = new Uint32Array(6);
+  crypto.getRandomValues(buf);
+  return "P" + Array.from(buf, n => chars[n % chars.length]).join("");
+}
+
+// Client-side scoring (shown to participant; server re-scores for storage)
+function scoreLocal(bfi, mbti) {
+  const sums = {E:0,A:0,C:0,N:0,O:0}, cnt = {E:0,A:0,C:0,N:0,O:0};
+  BFI_ITEMS.forEach(([num,,dim,rev], i) => {
+    const raw = bfi[i]; if (raw == null) return;
+    sums[dim] += rev ? 6 - raw : raw; cnt[dim]++;
+  });
+  const pcts = {}, labels = {};
+  "EACNO".split("").forEach(d => {
+    const m = sums[d] / cnt[d];
+    pcts[d] = Math.round((m - 1) / 4 * 1000) / 10;
+    labels[d] = m >= 3 ? "High" : "Low";
+  });
+  const c = {E:0,I:0,S:0,N:0,T:0,F:0,J:0,P:0};
+  MBTI_ITEMS.forEach(([num,dim], i) => {
+    if (!mbti[i]) return;
+    c[mbti[i] === "Disagree" ? dim[0] : dim[1]]++;
+  });
+  let type = "";
+  [["E","I"],["S","N"],["T","F"],["J","P"]].forEach(([a,b]) => type += c[a] >= c[b] ? a : b);
+  return {pcts, labels, type};
+}
+// ── BFI Items ─────────────────────────────────────────────────
+const BFI_ITEMS = [
+  [1,"Is talkative","E",false],
+  [2,"Tends to find fault with others","A",true],
+  [3,"Does a thorough job","C",false],
+  [4,"Is depressed, blue","N",false],
+  [5,"Is original, comes up with new ideas","O",false],
+  [6,"Is reserved","E",true],
+  [7,"Is helpful and unselfish with others","A",false],
+  [8,"Can be somewhat careless","C",true],
+  [9,"Is relaxed, handles stress well","N",true],
+  [10,"Is curious about many different things","O",false],
+  [11,"Is full of energy","E",false],
+  [12,"Starts quarrels with others","A",true],
+  [13,"Is a reliable worker","C",false],
+  [14,"Can be tense","N",false],
+  [15,"Is ingenious, a deep thinker","O",false],
+  [16,"Generates a lot of enthusiasm","E",false],
+  [17,"Has a forgiving nature","A",false],
+  [18,"Tends to be disorganized","C",true],
+  [19,"Worries a lot","N",false],
+  [20,"Has an active imagination","O",false],
+  [21,"Tends to be quiet","E",true],
+  [22,"Is generally trusting","A",false],
+  [23,"Tends to be lazy","C",true],
+  [24,"Is emotionally stable, not easily upset","N",true],
+  [25,"Is inventive","O",false],
+  [26,"Has an assertive personality","E",false],
+  [27,"Can be cold and aloof","A",true],
+  [28,"Perseveres until the task is finished","C",false],
+  [29,"Can be moody","N",false],
+  [30,"Values artistic, aesthetic experiences","O",false],
+  [31,"Is sometimes shy, inhibited","E",true],
+  [32,"Is considerate and kind to almost everyone","A",false],
+  [33,"Does things efficiently","C",false],
+  [34,"Remains calm in tense situations","N",true],
+  [35,"Prefers work that is routine","O",true],
+  [36,"Is outgoing, sociable","E",false],
+  [37,"Is sometimes rude to others","A",true],
+  [38,"Makes plans and follows through with them","C",false],
+  [39,"Gets nervous easily","N",false],
+  [40,"Likes to reflect, play with ideas","O",false],
+  [41,"Has few artistic interests","O",true],
+  [42,"Likes to cooperate with others","A",false],
+  [43,"Is easily distracted","C",true],
+  [44,"Is sophisticated in art, music, or literature","O",false]
+];
+
+const DIM_COLORS = {E:"#2980b9",A:"#27ae60",C:"#8e44ad",N:"#e74c3c",O:"#f39c12"};
+const DIM_NAMES  = {E:"Extraversion",A:"Agreeableness",C:"Conscientiousness",
+                    N:"Neuroticism",O:"Openness"};
+
+// ── MBTI Items ────────────────────────────────────────────────
+const MBTI_ITEMS = [
+  [1,"EI","At a party, you prefer to interact with many people, including strangers"],
+  [2,"EI","You feel energised after spending time with a large group of people"],
+  [3,"EI","You prefer working alone rather than in a team"],
+  [4,"EI","You tend to think carefully before you speak"],
+  [5,"SN","You prefer concrete facts over abstract theories"],
+  [6,"SN","You rely more on your five senses than on gut feeling or intuition"],
+  [7,"SN","You enjoy brainstorming about future possibilities more than current realities"],
+  [8,"SN","You trust direct experience and observation more than imagination"],
+  [9,"TF","When making decisions, logic outweighs personal feelings"],
+  [10,"TF","You find it easy to stay emotionally detached when analysing a situation"],
+  [11,"TF","You value harmony in relationships over being objectively correct"],
+  [12,"TF","You often make decisions based on what feels right"],
+  [13,"JP","You prefer a planned, organised lifestyle over a spontaneous one"],
+  [14,"JP","You like to have a detailed plan or schedule for your day"],
+  [15,"JP","You prefer to keep your options open rather than commit to a plan"],
+  [16,"JP","You feel comfortable leaving things open-ended"]
+];
+
+// ── State ─────────────────────────────────────────────────────
+let startTime = Date.now();
+let currentPage = "page-consent";
+
+// ── Progress ──────────────────────────────────────────────────
+const STEPS = ["page-consent","page-demo","page-bfi","page-mbti","page-hw","page-done"];
+function updateProgress(pageId) {
+  const idx = STEPS.indexOf(pageId);
+  const pct = Math.round((idx / (STEPS.length-1)) * 100);
+  document.getElementById("progress-bar").style.width = pct + "%";
+  document.getElementById("progress-label").textContent =
+    pageId === "page-done" ? "Complete ✓" :
+    pageId === "page-consent" ? "Consent" :
+    `Step ${idx} of ${STEPS.length-2}`;
+}
+
+function goTo(pageId, stepNum) {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  document.getElementById(pageId).classList.add("active");
+  currentPage = pageId;
+  updateProgress(pageId);
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+// ── PAGE 1: Consent ───────────────────────────────────────────
+function consentNext() {
+  const checked = document.getElementById("consent-check").checked;
+  document.getElementById("consent-error").style.display = checked ? "none" : "block";
+  if (checked) { startTime = Date.now(); goTo("page-demo",1); }
+}
+
+// ── PAGE 2: Demographics ──────────────────────────────────────
+function demoNext() {
+  const fields = ["d-age","d-gender","d-education","d-tongue","d-hand","d-yedu"];
+  const allFilled = fields.every(id => document.getElementById(id).value.trim() !== "");
+  document.getElementById("demo-error").style.display = allFilled ? "none" : "block";
+  if (allFilled) goTo("page-bfi",2);
+}
+
+// ── PAGE 3: BFI ───────────────────────────────────────────────
+function buildBFI() {
+  const container = document.getElementById("bfi-container");
+  if (container.children.length > 0) return; // already built
+  const dims = {E:0,A:0,C:0,N:0,O:0};
+  let currentDim = null;
+  BFI_ITEMS.forEach(([num, text, dim, rev]) => {
+    if (dim !== currentDim) {
+      currentDim = dim;
+      dims[dim]++;
+      const badge = document.createElement("div");
+      badge.className = "section-badge";
+      badge.style.cssText = `background:${DIM_COLORS[dim]}22;color:${DIM_COLORS[dim]};margin:1.2rem 0 .5rem`;
+      badge.textContent = DIM_NAMES[dim];
+      container.appendChild(badge);
+    }
+    const revNote = rev ? ' <span style="color:#bbb;font-size:.78rem">(R)</span>' : "";
+    const radios = [1,2,3,4,5].map(v =>
+      `<input type="radio" name="bfi${num}" id="bfi${num}_${v}" value="${v}">
+       <label for="bfi${num}_${v}">${v}</label>`).join("");
+    const div = document.createElement("div");
+    div.className = "bfi-item";
+    div.innerHTML = `
+      <div class="item-meta">ITEM ${num} · ${DIM_NAMES[dim]}${revNote}</div>
+      <div class="item-text">I see myself as someone who… <strong>${text}</strong></div>
+      <div class="scale-row">${radios}</div>`;
+    container.appendChild(div);
+  });
+}
+
+function bfiNext() {
+  buildBFI();
+  const missing = BFI_ITEMS.filter(([num]) =>
+    !document.querySelector(`input[name="bfi${num}"]:checked`));
+  document.getElementById("bfi-error").style.display = missing.length ? "block" : "none";
+  if (missing.length) {
+    // Scroll to first unanswered
+    const firstName = `bfi${missing[0][0]}`;
+    document.querySelector(`input[name="${firstName}"]`)
+      ?.closest(".bfi-item")?.scrollIntoView({behavior:"smooth",block:"center"});
+    return;
+  }
+  goTo("page-mbti",3);
+}
+
+// ── PAGE 4: MBTI ──────────────────────────────────────────────
+const MBTI_DIM_LABELS = {
+  EI:["Extraversion","Introversion"],
+  SN:["Sensing","Intuition"],
+  TF:["Thinking","Feeling"],
+  JP:["Judging","Perceiving"]
+};
+
+function buildMBTI() {
+  const container = document.getElementById("mbti-container");
+  if (container.children.length > 0) return;
+  let currentDim = null;
+  MBTI_ITEMS.forEach(([num, dim, text]) => {
+    if (dim !== currentDim) {
+      currentDim = dim;
+      const [a,b] = MBTI_DIM_LABELS[dim];
+      const badge = document.createElement("div");
+      badge.className = "section-badge";
+      badge.textContent = `${dim[0]} vs ${dim[1]}  ·  ${a} vs ${b}`;
+      container.appendChild(badge);
+    }
+    const div = document.createElement("div");
+    div.className = "mbti-item";
+    div.innerHTML = `
+      <div class="item-meta">Q${num} · ${dim}</div>
+      <p>${text}</p>
+      <div class="mbti-btns">
+        <input type="radio" name="mbti${num}" id="mbti${num}_A" value="Agree">
+        <label for="mbti${num}_A">Agree</label>
+        <input type="radio" name="mbti${num}" id="mbti${num}_D" value="Disagree">
+        <label for="mbti${num}_D">Disagree</label>
+      </div>`;
+    container.appendChild(div);
+  });
+}
+
+function mbtiNext() {
+  buildMBTI();
+  const missing = MBTI_ITEMS.filter(([num]) =>
+    !document.querySelector(`input[name="mbti${num}"]:checked`));
+  document.getElementById("mbti-error").style.display = missing.length ? "block" : "none";
+  if (missing.length) {
+    document.querySelector(`input[name="mbti${missing[0][0]}"]`)
+      ?.closest(".mbti-item")?.scrollIntoView({behavior:"smooth",block:"center"});
+    return;
+  }
+  goTo("page-hw",4);
+}
+
+// ── PAGE 5: Submit ────────────────────────────────────────────
+function submitSurvey() {
+  const btn = document.getElementById("submit-btn");
+  btn.disabled = true;
+  document.getElementById("submit-loading").style.display = "block";
+  document.getElementById("submit-error").style.display  = "none";
+
+  // Collect BFI
+  const bfi = BFI_ITEMS.map(([num]) => {
+    const el = document.querySelector(`input[name="bfi${num}"]:checked`);
+    return el ? parseInt(el.value) : null;
+  });
+
+  // Collect MBTI
+  const mbti = MBTI_ITEMS.map(([num]) => {
+    const el = document.querySelector(`input[name="mbti${num}"]:checked`);
+    return el ? el.value : null;
+  });
+
+  const payload = {
+    age:            document.getElementById("d-age").value,
+    gender:         document.getElementById("d-gender").value,
+    education:      document.getElementById("d-education").value,
+    mother_tongue:  document.getElementById("d-tongue").value,
+    handedness:     document.getElementById("d-hand").value,
+    years_edu:      document.getElementById("d-yedu").value,
+    bfi:            bfi,
+    mbti:           mbti,
+    notes:          document.getElementById("hw-notes").value,
+    completion_time: Math.round((Date.now() - startTime) / 1000)
+  };
+
+  payload.action = "submit";
+  payload.pid = makePID();
+  const local = scoreLocal(bfi, mbti);
+  callApi(payload)
+    .then(r => {
+      if (!r || !r.success) throw new Error((r && r.error) || "Server rejected the submission");
+      onSubmitSuccess({success: true, pid: r.pid || payload.pid,
+        bfi: {pcts: local.pcts, labels: local.labels}, mbti: {type: local.type}});
+    })
+    .catch(err => onSubmitError(err));
+}
+
+function onSubmitSuccess(result) {
+  document.getElementById("submit-loading").style.display = "none";
+  if (!result.success) {
+    onSubmitError({message: result.error || "Unknown error"});
+    return;
+  }
+
+  // Show results
+  document.getElementById("result-pid").textContent = result.pid;
+
+  // Trait cards
+  const grid = document.getElementById("result-traits");
+  const dims = [
+    ["E","Extraversion"],["A","Agreeableness"],["C","Conscientiousness"],
+    ["N","Neuroticism"],["O","Openness"]
+  ];
+  dims.forEach(([d, name]) => {
+    const pct   = result.bfi.pcts[d];
+    const label = result.bfi.labels[d];
+    const card  = document.createElement("div");
+    card.className = "trait-card";
+    card.innerHTML = `
+      <div class="t-name">${name}</div>
+      <div class="t-score" style="color:${DIM_COLORS[d]}">${pct}%</div>
+      <div class="t-label">${label}</div>`;
+    grid.appendChild(card);
+  });
+
+  document.getElementById("result-mbti").textContent = result.mbti.type;
+  goTo("page-done", 5);
+}
+
+function onSubmitError(err) {
+  document.getElementById("submit-loading").style.display = "none";
+  document.getElementById("submit-btn").disabled = false;
+  const errEl = document.getElementById("submit-error");
+  errEl.textContent = "Error: " + (err.message || "Could not save. Please try again.");
+  errEl.style.display = "block";
+}
+
+// ── Admin ─────────────────────────────────────────────────────
+function showAdmin() {
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.getElementById("page-admin").classList.add("active");
+  document.getElementById("progress-label").textContent = "Admin View";
+  return false;
+}
+
+function loadAdmin() {
+  const pw = document.getElementById("admin-pw").value;
+  const content = document.getElementById("admin-content");
+  content.innerHTML = '<div class="spinner" style="margin:1rem auto"></div>';
+  callApi({action: "stats", password: pw})
+    .then(result => {
+      if (result.error) {
+        content.innerHTML = `<div class="error-msg">${result.error}</div>`;
+        return;
+      }
+      let html = `<p style="margin-bottom:.8rem"><strong>${result.count}</strong> participants collected.</p>`;
+      // MBTI distribution
+      html += `<div class="section-badge">MBTI Distribution</div><table class="admin-table">
+        <tr><th>Type</th><th>Count</th><th>%</th></tr>`;
+      Object.entries(result.mbtiCounts || {})
+        .sort((a,b)=>b[1]-a[1])
+        .forEach(([type,n]) => {
+          html += `<tr><td>${type}</td><td>${n}</td><td>${(n/result.count*100).toFixed(1)}%</td></tr>`;
+        });
+      html += `</table>`;
+      // Recent participants
+      html += `<div class="section-badge" style="margin-top:1rem">Recent Participants</div>
+        <table class="admin-table">
+          <tr><th>PID</th><th>Date</th><th>MBTI</th><th>E%</th><th>A%</th><th>C%</th><th>N%</th><th>O%</th></tr>`;
+      (result.recentPIDs || []).reverse().forEach(r => {
+        html += `<tr>
+          <td>${r.pid}</td><td>${String(r.time).substring(0,10)}</td>
+          <td><strong>${r.mbti}</strong></td>
+          <td>${r.e}</td><td>${r.a}</td><td>${r.c}</td><td>${r.n}</td><td>${r.o}</td>
+        </tr>`;
+      });
+      html += `</table>`;
+      html += `<p style="margin-top:1rem;color:#888;font-size:.82rem">
+        Full data is in your Google Sheet. Go to
+        <a href="https://sheets.google.com" target="_blank">sheets.google.com</a>
+        to download as CSV.</p>`;
+      content.innerHTML = html;
+    })
+    .catch(err => { content.innerHTML = `<div class="error-msg">${err.message}</div>`; });
+}
+
+// ── Init ──────────────────────────────────────────────────────
+window.onload = function() {
+  buildBFI();   // pre-build (avoids delay on click)
+  buildMBTI();
+  updateProgress("page-consent");
+  // If URL hash = #admin, show admin
+  if (window.location.hash === "#admin") showAdmin();
+};
+</script>
+</body>
+</html>
